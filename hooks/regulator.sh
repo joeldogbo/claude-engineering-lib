@@ -216,8 +216,6 @@ PROJECT_AGENTS="$(registry | awk -F'\t' '$3 == 0 { printf "%s%s", (n++ ? ", " : 
 # Sortie minimale, relue à chaque message : les règles d'usage sont dans CLAUDE.md (règles 1, 6, 9, 12).
 PROJECT_NOTE="[Régulateur] Agents du projet sans triggers (à lancer seulement si leur description correspond) : $PROJECT_AGENTS."
 
-DELEGATE="[Régulateur] Demande de l'utilisateur : lance ces agents avec l'outil Agent (subagent_type = nom de l'agent) avant de faire leur travail toi-même ; sinon commence ta réponse par « Aucun agent lancé : <raison> »."
-
 if [[ -z "$SELECTED" ]]; then
   echo "[Régulateur] Aucun agent de la bibliothèque."
   if [[ -n "$PROJECT_AGENTS" ]]; then echo "$PROJECT_NOTE"; fi
@@ -235,8 +233,7 @@ LIST="$(printf '%s\n' "$SELECTED" | PAIRS="$PAIRS" awk -F'\t' '
     else if ($2 in n2) lvl = " [N1 → " n2[$2] "]"
     printf "%s%s%s%s", (NR > 1 ? " ; " : ""), $2, ($3 != "" ? " (" $3 ")" : " (nommé)"), lvl
   }')"
-echo "[Régulateur] Agents retenus : $LIST."
 # Demande explicite de l'utilisateur (CLAUDE.md, règle 1) : lève la consigne par défaut de Claude Code
 # qui réserve les sous-agents aux demandes explicites, et rend tout refus visible.
-echo "$DELEGATE"
+echo "[Régulateur] Agents retenus : $LIST. Demande de l'utilisateur : lance-les (outil Agent), sinon commence ta réponse par « Aucun agent lancé : <raison> »."
 if [[ -n "$PROJECT_AGENTS" ]]; then echo "$PROJECT_NOTE"; fi

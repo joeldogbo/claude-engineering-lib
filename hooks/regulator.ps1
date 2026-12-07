@@ -224,8 +224,7 @@ $list = ($selected | ForEach-Object {
     elseif ($n2.Count) { $item += " [N1 $([char]0x2192) $($n2 -join ', ')]" }
     $item
 }) -join ' ; '
-"[Régulateur] Agents retenus : $list."
 # Demande explicite de l'utilisateur (CLAUDE.md, règle 1) : lève la consigne par défaut de Claude Code
 # qui réserve les sous-agents aux demandes explicites, et rend tout refus visible.
-"[Régulateur] Demande de l'utilisateur : lance ces agents avec l'outil Agent (subagent_type = nom de l'agent) avant de faire leur travail toi-même ; sinon commence ta réponse par « Aucun agent lancé : <raison> »."
+"[Régulateur] Agents retenus : $list. Demande de l'utilisateur : lance-les (outil Agent), sinon commence ta réponse par « Aucun agent lancé : <raison> »."
 if ($projectAgents.Count) { $projectNote }

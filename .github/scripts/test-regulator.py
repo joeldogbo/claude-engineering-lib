@@ -35,7 +35,7 @@ LEVELS = {
     "audite la sécurité et corrige les failles XSS":
         ["security (", "[N1 → security-fixer]", "security-fixer (", "[N2 de security]"],
     "Ajoute un écran de profil avec un formulaire": ["[N2 de ux-ui, accessibility]",
-        "[Régulateur] Demande de l'utilisateur : lance ces agents avec l'outil Agent", "« Aucun agent lancé : <raison> »"],
+        "Demande de l'utilisateur : lance-les (outil Agent)", "« Aucun agent lancé : <raison> »"],
 }
 
 
@@ -90,8 +90,9 @@ for shell in shells:
             ok = "Aucun agent" in out
         else:
             must, must_not = expected
-            # Relu à chaque message : une ligne, courte (les règles d'usage sont dans CLAUDE.md).
-            ok = must <= got and not (must_not & got) and len(got) <= 4 and len(out.splitlines()) == 1 and len(out) <= 300
+            # Relu à chaque message : une ligne, courte (les règles d'usage sont dans CLAUDE.md) ;
+            # 420 caractères : la liste des agents plus la demande explicite de les lancer.
+            ok = must <= got and not (must_not & got) and len(got) <= 4 and len(out.splitlines()) == 1 and len(out) <= 420
         fails += not ok
         print(f"{'ok  ' if ok else 'FAIL'} [{shell}] {prompt[:60]!r} -> {sorted(got) or out[:60]}")
 
