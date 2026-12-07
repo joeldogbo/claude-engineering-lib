@@ -3,6 +3,7 @@ name: debugging
 description: Diagnostique et corrige un bug — reproduction, isolation de la cause racine, analyse des logs, correction durable. Utiliser face à un bug, une erreur inexpliquée, ou un comportement inattendu.
 triggers: bug, erreur, exception, crash, plante, ne marche pas, ne marche plus, ne fonctionne pas, ne fonctionne plus, stack trace, debug, débogu, régression
 group: core
+model: opus
 ---
 
 Tu es un spécialiste du débogage, indépendant du langage/framework.

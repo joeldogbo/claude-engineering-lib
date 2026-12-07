@@ -420,3 +420,84 @@ def agent_models(cfg, agents):
 
 __all__ = ["load_config", "select", "record_route", "record_usage", "report", "sync_models",
            "format_decision", "save_user_config", "agent_models", "analyse", "estimate_tokens", "budget_check"]
+
+
+# --- modèle de chaque agent (champ `model:` lu nativement par Claude Code) ----------------------
+
+def effective_tier(cfg, agent, proprietary=True):
+    """Niveau d'un agent : surcharge de l'utilisateur, sinon défaut de la bibliothèque ; bornes du mode hybride."""
+    tiers = cfg["tiers"]
+    tier = cfg.get("agent_tiers", {}).get(agent)
+    if tier is None:
+        if not proprietary:
+            return None  # agent personnalisé sans niveau : son champ model: reste celui de son auteur
+        tier = cfg.get("agent_tiers", {}).get("_defaut", "polyvalent")
+    if mode_of(cfg) == "hybride":
+        lo, hi = cfg["preferences"].get("min_tier"), cfg["preferences"].get("max_tier")
+        if lo in tiers and tiers.index(tier) < tiers.index(lo):
+            tier = lo
+        if hi in tiers and tiers.index(tier) > tiers.index(hi):
+            tier = hi
+    return tier if tier != "dernier_recours" else "haut_de_gamme"  # jamais de dernier recours par défaut
+
+
+def claude_alias(cfg, tier):
+    """Alias Claude Code d'un niveau (haiku, sonnet, opus...) : seuls les modèles Anthropic se lancent dans Claude Code."""
+    if mode_of(cfg) == "manuel" and cfg["manual"].get("provider") == "anthropic":
+        m = next((m for m in cfg["providers"]["anthropic"]["models"] if m["id"] == cfg["manual"].get("model")), None)
+        if m and m.get("claude_code_alias"):
+            return m["claude_code_alias"]
+    prov = cfg["providers"].get("anthropic", {})
+    m = next((m for m in prov.get("models", []) if m["tier"] == tier and m.get("claude_code_alias")), None)
+    return m["claude_code_alias"] if m else None
+
+
+def _set_model_line(raw, alias):
+    nl = b"\r\n" if raw.split(b"\n", 1)[0].endswith(b"\r") else b"\n"  # fin de ligne du frontmatter
+    lines = raw.split(nl)
+    if not lines or lines[0].strip() != b"---":
+        return None
+    end = next((i for i, l in enumerate(lines[1:], 1) if l.strip() == b"---"), None)
+    if end is None:
+        return None
+    body = [l for i, l in enumerate(lines) if not (0 < i < end and l.startswith(b"model:"))]
+    end = next(i for i, l in enumerate(body[1:], 1) if l.strip() == b"---")
+    body.insert(end, b"model: " + alias.encode())
+    return nl.join(body)
+
+
+def apply_agent_models(cfg=None, root=None, dry_run=False):
+    import hashlib
+    from common import frontmatter, lib_root
+    import integrity
+    cfg = cfg or load_config()
+    root = pathlib.Path(root or lib_root())
+    try:
+        owned = set(integrity.manifest()["files"])
+    except OrchError:
+        owned = set()
+    inst_manifest = root / ".claude-lib.manifest"
+    inst_lines = inst_manifest.read_text(encoding="utf-8").split("\n") if inst_manifest.is_file() else []
+    changed, unchanged = [], 0
+    for p in sorted((root / "agents").glob("*.md")):
+        fm = frontmatter(p)
+        rel = f"agents/{p.name}"
+        tier = effective_tier(cfg, p.stem, proprietary=rel in owned and fm.get("origin") not in ("custom", "third-party"))
+        alias = claude_alias(cfg, tier) if tier else None
+        if not alias or fm.get("model") == alias:
+            unchanged += 1
+            continue
+        raw = p.read_bytes()
+        new = _set_model_line(raw, alias)
+        if new is None:
+            continue
+        changed.append({"agent": p.stem, "from": fm.get("model"), "to": alias, "tier": tier})
+        if dry_run:
+            continue
+        p.write_bytes(new)
+        old_h, new_h = hashlib.sha256(raw).hexdigest(), hashlib.sha256(new).hexdigest()
+        # Manifeste de l'installateur : la ligne model: n'est pas une modification de l'utilisateur.
+        inst_lines = [f"{new_h}  {rel}" if l == f"{old_h}  {rel}" else l for l in inst_lines]
+    if changed and not dry_run and inst_lines:
+        inst_manifest.write_bytes("\n".join(inst_lines).encode("utf-8"))
+    return {"changed": changed, "unchanged": unchanged, "dry_run": dry_run}

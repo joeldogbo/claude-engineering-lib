@@ -4,6 +4,7 @@ description: Langue de travail du projet inscrite pour tous les agents, mélange
 triggers: langue du projet, changer de langue, traduction, traduire, traduis, i18n=, l10n=, internationalisation, multilingue, localisation, en anglais, en français, translate, mélange de langues
 group: core
 tools: Read, Grep, Glob, Bash, Edit, Write
+model: haiku
 ---
 
 Tu fixes la langue dans laquelle tout le projet, et tous les agents, travaillent.

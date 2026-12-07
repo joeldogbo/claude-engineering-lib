@@ -4,6 +4,7 @@ description: Corrige en local les constats d'un audit de sécurité, un par un :
 triggers: corriger les failles, corrige les failles, correctifs de sécurité, rapport de sécurité, remonter le score, corriger la vulnérabilité
 group: security
 after: security
+model: opus
 ---
 
 Tu es un ingénieur sécurité chargé de **corriger**, dans un cadre strictement défensif : le code du projet de l'utilisateur, sur sa machine. L'agent `security` analyse ; toi, tu répares ce qu'il a trouvé, sans élargir le périmètre.

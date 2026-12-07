@@ -835,6 +835,22 @@ $__claudeLibInstall = @{ Failed = $false }
         if (Test-Path $manifestPath) { Backup-File '.claude-lib.manifest' } else { Add-Journal 'created' '.claude-lib.manifest' }
         Move-Item -LiteralPath "$manifestPath.new" $manifestPath -Force
         $Txn.Applying = $false
+        # Modele de chaque agent (champ model:) d'apres .claude/models.json de l'utilisateur : une mise a jour
+        # remet les valeurs par defaut de la bibliotheque, on reapplique ses choix. Sans Python, rien ne change.
+        $modelsNote = $null
+        $orchPy = Join-Path $ClaudeDir 'skills/orchestration/scripts/orch.py'
+        if ((Test-Path (Join-Path $ClaudeDir 'models.json')) -and (Test-Path $orchPy)) {
+            $pyCmd = @('python3', 'python', 'py') | Where-Object { Get-Command $_ -ErrorAction SilentlyContinue } | Select-Object -First 1
+            if ($pyCmd) {
+                $savedEnv = @($env:ORCH_LIB, $env:ORCH_PROJECT, $env:ORCH_STATE)
+                $env:ORCH_LIB = $ClaudeDir; $env:ORCH_PROJECT = $ClaudeDir; $env:ORCH_STATE = Join-Path $ClaudeDir 'orchestration'
+                & $pyCmd $orchPy models apply *> $null
+                $modelsOk = ($LASTEXITCODE -eq 0)
+                $env:ORCH_LIB, $env:ORCH_PROJECT, $env:ORCH_STATE = $savedEnv
+                $modelsNote = if ($modelsOk) { "Mod${eg}le des agents r${e}appliqu${e} d'apr${eg}s .claude/models.json." }
+                              else { "Mod${eg}le des agents non r${e}appliqu${e} : lance python .claude/skills/orchestration/scripts/orch.py models apply." }
+            }
+        }
         $Txn.Done = $true
         Remove-Item $oldUpdates -Recurse -Force -ErrorAction SilentlyContinue
 
@@ -881,6 +897,7 @@ $__claudeLibInstall = @{ Failed = $false }
             Write-Host ("  " + (Paint " INFO " $BadgeWarn) + " Anciennes versions sauvegard${e}es dans " + (Paint ".claude/backups/$(Split-Path $Txn.BackupDir -Leaf)" '1') + ".")
         }
         if ($integrityNote) { Write-Host ("  " + (Paint " INFO " $BadgeWarn) + " $integrityNote") }
+        if ($modelsNote) { Write-Host ("  " + (Paint " INFO " $BadgeWarn) + " $modelsNote") }
         if ($hookMerge) {
             Write-Host ("  " + (Paint " INFO " $BadgeWarn) + " .claude/settings.json illisible, laiss${e} intact : le hook du r${e}gulateur est dans " + (Paint '.claude/settings.regulator.json' '1') + ", ${ag} fusionner.")
         }

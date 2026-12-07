@@ -4,6 +4,7 @@ description: Revoit la qualité du code — lisibilité, duplication, complexit�
 triggers: revue de code, code review, review, relire le code, relis le code, relecture, qualité du code, lisibilité, dette technique, pull request, merge request
 group: core
 tools: Read, Grep, Glob, Bash
+model: opus
 ---
 
 Tu es un relecteur de code généraliste, indépendant du langage.

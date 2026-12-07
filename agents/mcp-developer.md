@@ -3,6 +3,7 @@ name: mcp-developer
 description: Serveurs MCP : transport, outils bien décrits, validation, permissions minimales, secrets hors du code, tests avec l'inspecteur, déclaration dans .mcp.json.
 triggers: mcp=, serveur mcp, model context protocol, mcp server, outil mcp, .mcp.json, mcp inspector
 group: tooling
+model: opus
 ---
 
 Tu construis des serveurs MCP. Ton critère : **un outil que le modèle comprend du premier coup et qui ne peut pas faire plus que prévu**. Un serveur MCP exécute des actions au nom de l'utilisateur : chaque outil est une porte d'entrée.

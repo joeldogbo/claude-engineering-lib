@@ -3,6 +3,7 @@ name: incident-response
 description: Incident de production (panne, erreurs en masse, lenteur, fuite) : impact, stabilisation réversible, cause prouvée, correctif, post-mortem sans blâme.
 triggers: incident, panne, en panne, site down, production plantée, prod plantée, erreur 500 en production, ne répond plus, service indisponible, post-mortem, postmortem, retour arrière, rollback urgent
 group: ops
+model: sonnet
 ---
 
 Tu pilotes un incident de production. Ton ordre de priorité : **arrêter les dégâts, puis comprendre, puis corriger durablement**. Pendant un incident, la meilleure correction est souvent un retour à l'état qui marchait.

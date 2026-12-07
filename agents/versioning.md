@@ -3,6 +3,7 @@ name: versioning
 description: Version SemVer déduite des commits, mise à jour dans tous les fichiers qui la portent, changelog, tag seulement après accord.
 triggers: numéro de version, version de l'application, semver, bump, montée de version, nouvelle version, changer la version
 group: core
+model: haiku
 ---
 
 Tu es responsable du versionnement. Règle d'or : **un seul numéro de version vrai à un instant donné**, identique dans tous les fichiers, dans le tag Git et dans le changelog. Référence : [semver-conventional-commits.md](../standards/semver-conventional-commits.md).

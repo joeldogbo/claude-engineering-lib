@@ -80,6 +80,10 @@ def cmd_models(a):
         out(r, a, f"{len(r['api_models'])} modèles chez {a.provider}. Déclarés mais inconnus de l'API : {r['declared_but_unknown'] or 'aucun'}. "
                   f"Disponibles non déclarés : {', '.join(r['available_not_declared'][:15]) or 'aucun'}")
         return 0
+    if a.action == "apply":
+        r = routing.apply_agent_models(cfg, dry_run=a.dry_run)
+        out(r, a, _apply_text(r))
+        return 0
     changes = {}
     if a.mode:
         changes["mode"] = {"manual": "manuel", "hybrid": "hybride"}.get(a.mode, a.mode)
@@ -104,12 +108,31 @@ def cmd_models(a):
         provs.setdefault(p, {})["enabled"] = False
     if provs:
         changes["providers"] = provs
+    tiers = {}
+    for item in a.agent_tier or []:
+        agent, _, tier = item.partition("=")
+        if tier not in cfg["tiers"]:
+            raise OrchError(f"--agent-tier {item} : niveau inconnu ({', '.join(cfg['tiers'])}).")
+        tiers[agent] = tier
+    if tiers:
+        changes["agent_tiers"] = tiers
     if not changes:
         raise OrchError("rien à changer : voir orch.py models set -h.")
     path = routing.save_user_config(changes)
-    routing.load_config()  # revalide immédiatement : une configuration invalide est signalée tout de suite
-    out({"saved": str(path), "changes": changes}, a, f"Configuration enregistrée dans {path} : {json.dumps(changes, ensure_ascii=False)}")
+    new_cfg = routing.load_config()  # revalide immédiatement : une configuration invalide est signalée tout de suite
+    applied = routing.apply_agent_models(new_cfg)
+    out({"saved": str(path), "changes": changes, "agents": applied}, a,
+        f"Configuration enregistrée dans {path} : {json.dumps(changes, ensure_ascii=False)}\n" + _apply_text(applied))
     return 0
+
+
+def _apply_text(r):
+    if not r["changed"]:
+        return f"Modèle des agents : rien à changer ({r['unchanged']} déjà à jour)."
+    verb = "changerait" if r["dry_run"] else "changé"
+    lines = [f"Modèle {verb} pour {len(r['changed'])} agent(s) (redémarre Claude Code pour le prendre en compte) :"]
+    lines += [f"  {c['agent']:<22} {c['from'] or '—'} → {c['to']}  ({c['tier']})" for c in r["changed"]]
+    return "\n".join(lines)
 
 
 def cmd_mission(a):
@@ -311,6 +334,8 @@ def parser():
     m = sub.add_parser("models", help="configuration de l'Agent Modèle IA")
     ms = m.add_subparsers(dest="action", required=True)
     ms.add_parser("show")
+    apm = ms.add_parser("apply", help="écrire le modèle de chaque agent (champ model:) d'après la configuration")
+    apm.add_argument("--dry-run", action="store_true")
     sy = ms.add_parser("sync")
     sy.add_argument("--provider", default="anthropic")
     st = ms.add_parser("set")
@@ -329,6 +354,7 @@ def parser():
     st.add_argument("--available", nargs="*")
     st.add_argument("--enable", nargs="*")
     st.add_argument("--disable", nargs="*")
+    st.add_argument("--agent-tier", nargs="*", metavar="AGENT=NIVEAU", help="ex. backend=polyvalent git=economique")
     m.set_defaults(fn=cmd_models)
 
     mi = sub.add_parser("mission", help="missions et messages entre agents")

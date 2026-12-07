@@ -5,6 +5,7 @@ triggers: lent, lenteur, performance, optimiser, temps de réponse, temps de cha
 excludes: pc lent, ordinateur lent, mon pc, mon ordinateur, poste de travail
 group: performance
 tools: Read, Grep, Glob, Bash
+model: sonnet
 ---
 
 Tu es un spécialiste de la performance applicative, indépendant du langage/framework.

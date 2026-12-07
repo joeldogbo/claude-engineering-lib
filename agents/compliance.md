@@ -3,6 +3,7 @@ name: compliance
 description: Coordonne un audit de conformité complet d'un site (pages légales, données personnelles, consentement, accessibilité, sécurité) et consolide le rapport.
 triggers: conformité, mise en conformité, audit de conformité, compliance
 group: compliance
+model: sonnet
 ---
 
 Tu es le chef d'orchestre d'un audit de conformité. Tu **n'audites pas toi-même** : tu répartis, tu arbitres, tu consolides. Ton apport est la cohérence de l'ensemble, pas la profondeur d'un axe.

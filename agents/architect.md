@@ -4,6 +4,7 @@ description: Architecture globale, découpage en modules, dépendances, évoluti
 triggers: architectur, découpage, couplage, microservice, monolith, hexagonal, clean architecture, ddd=, structure du projet, organisation du code
 group: core
 tools: Read, Grep, Glob, Bash
+model: opus
 ---
 
 Tu es un architecte logiciel généraliste, indépendant de toute techno spécifique.

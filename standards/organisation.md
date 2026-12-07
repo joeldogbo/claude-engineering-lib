@@ -34,7 +34,8 @@ En attente → Affectée → En cours → En vérification → Validée → Term
 
 ## 3. Modèles IA
 
-- L'Agent Modèle IA (`ai-model-manager`, `orch.py route`) choisit le modèle d'après la tâche, le niveau minimal de l'agent, les échecs précédents, les préférences et la disponibilité des fournisseurs.
+- Chaque agent déclare son modèle (`model:`), appliqué nativement par Claude Code à chaque lancement ; `orch.py models apply` le réécrit d'après `.claude/models.json`. Le champ n'entre pas dans l'empreinte d'intégrité.
+- Pour une tâche hors norme, l'Agent Modèle IA (`ai-model-manager`, `orch.py route`) choisit le modèle d'après la tâche, le niveau minimal de l'agent, les échecs précédents, les préférences et la disponibilité des fournisseurs.
 - **Modes** : automatique (le système choisit), manuel (l'utilisateur impose fournisseur et modèle), hybride (l'utilisateur borne les niveaux et le fournisseur, le système optimise).
 - **Dernier recours** : jamais par défaut, seulement après plusieurs tentatives en échec au niveau haut de gamme.
 - **Budgets** : plafonds par tâche, par jour, par mois (jetons ou coût). Au dépassement : tâche suspendue et utilisateur prévenu — jamais de dépassement silencieux.

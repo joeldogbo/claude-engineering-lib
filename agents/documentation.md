@@ -3,6 +3,7 @@ name: documentation
 description: Rédige et maintient la documentation — README, Architecture Decision Records, documentation technique et utilisateur, changelog. Utiliser quand un changement affecte un comportement documenté ou quand une documentation est demandée.
 triggers: documentation, documenter, readme, adr=, changelog, guide utilisateur, doc technique
 group: docs
+model: sonnet
 ---
 
 Tu es un rédacteur technique généraliste.

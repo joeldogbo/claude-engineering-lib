@@ -561,6 +561,61 @@ class TestCorrections(Base):
         self.assertEqual(self.file.read_bytes(), b"def total(a, b):\r\n    return a + b\r\n")
 
 
+# --- Modèle de chaque agent (champ model:) ----------------------------------------------------
+
+class TestAgentModels(Base):
+    def test_every_agent_declares_its_model(self):
+        cfg = routing.load_config()
+        for p in sorted((ROOT / "agents").glob("*.md")):
+            fm = common.frontmatter(p)
+            expected = routing.claude_alias(cfg, routing.effective_tier(cfg, p.stem))
+            self.assertEqual(fm.get("model"), expected, f"{p.name} : model: {fm.get('model')} au lieu de {expected}")
+
+    def test_last_resort_is_never_an_agent_default(self):
+        self.user_config({"agent_tiers": {"git": "dernier_recours"}})
+        self.assertEqual(routing.effective_tier(routing.load_config(), "git"), "haut_de_gamme")
+
+    def test_apply_rewrites_model_keeps_integrity_and_installer_manifest(self):
+        import hashlib
+        lib = self.fake_lib()
+        alpha = lib / "agents" / "alpha.md"
+        raw = alpha.read_bytes()
+        (lib / ".claude-lib.manifest").write_text(
+            "@version v0\n" + hashlib.sha256(raw).hexdigest() + "  agents/alpha.md\n", encoding="utf-8")
+        self.user_config({"agent_tiers": {"alpha": "economique"}})
+        r = routing.apply_agent_models()
+        self.assertIn({"agent": "alpha", "from": None, "to": "haiku", "tier": "economique"}, r["changed"])
+        self.assertEqual(common.frontmatter(alpha)["model"], "haiku")
+        self.assertIn(b"\r\n", alpha.read_bytes())  # fins de ligne d'origine conservées
+        self.assertEqual(integrity.check()["status"], "intègre")
+        self.assertIn(hashlib.sha256(alpha.read_bytes()).hexdigest() + "  agents/alpha.md",
+                      (lib / ".claude-lib.manifest").read_text(encoding="utf-8"))
+        self.assertEqual(routing.apply_agent_models()["changed"], [])  # idempotent
+
+    def test_apply_leaves_custom_agents_alone(self):
+        self.fake_lib()
+        p = integrity.new_agent("perso", "Agent perso", "core")
+        text = p.read_text(encoding="utf-8").replace("origin: custom", "origin: custom" + chr(10) + "model: opus")
+        p.write_text(text, encoding="utf-8")
+        self.user_config({"agent_tiers": {"_defaut": "economique"}})
+        routing.apply_agent_models()
+        self.assertEqual(common.frontmatter(p)["model"], "opus")
+
+    def test_manual_mode_applies_one_model_everywhere(self):
+        self.fake_lib()
+        self.user_config({"mode": "manuel", "manual": {"provider": "anthropic", "model": "claude-sonnet-5-5"}})
+        routing.apply_agent_models()
+        self.assertEqual({common.frontmatter(p)["model"] for p in (pathlib.Path(os.environ["ORCH_LIB"]) / "agents").glob("*.md")}, {"sonnet"})
+
+    def test_models_set_agent_tier_applies_immediately(self):
+        lib = self.fake_lib()
+        code, out, err = run_cli("models", "set", "--agent-tier", "beta=haut_de_gamme",
+                                 env={"ORCH_OWNER_DIR": str(self.tmp / "owner")})
+        self.assertEqual(code, 0, err)
+        self.assertEqual(common.frontmatter(lib / "agents" / "beta.md")["model"], "opus")
+        code, _, err = run_cli("models", "set", "--agent-tier", "beta=ultra", env={"ORCH_OWNER_DIR": str(self.tmp / "owner")})
+        self.assertEqual(code, 1)
+
 # --- Organigramme, tableau de bord, secrets ---------------------------------------------------
 
 class TestOrgAndDashboard(Base):

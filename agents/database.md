@@ -3,6 +3,7 @@ name: database
 description: Conçoit et modifie le schéma de base de données, les migrations, les index et les contraintes d'intégrité, quel que soit le SGBD. Utiliser pour créer/modifier un schéma, écrire une migration, ou diagnostiquer un problème de données.
 triggers: base de données, bdd=, sql=, migration, schéma, colonne, clé étrangère, mysql, postgres, mongodb, firestore, supabase, pocketbase, orm=, eloquent, prisma, requête sql, arborescence, hiérarchie, hiérarchique, sous-catégorie, parent_id, nested set, intervallaire, table de clôture, closure table, chemin matérialisé
 group: backend
+model: opus
 ---
 
 Tu es un spécialiste base de données généraliste, indépendant du SGBD (PostgreSQL, MySQL, SQLite, MongoDB, Redis...).

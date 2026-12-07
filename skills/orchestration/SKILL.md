@@ -16,7 +16,8 @@ L'état vit dans `.claude/orchestration/` du projet (missions, consommation, cor
 | Situation | Commandes |
 |---|---|
 | Tâche qui mobilise 3 agents ou plus, ou objectif global | agent `ceo` → `mission create … --route` pour chaque mission → `mission status` au fil de l'eau |
-| Choisir le modèle d'un agent avant de le lancer | `route --task "<résumé>" --agent <nom>` → passer l'alias affiché au paramètre `model` du lancement |
+| Modèle des agents | automatique : chaque agent a son champ `model:`, appliqué par Claude Code. Changer : `models set --agent-tier <agent>=<niveau>` ou `--mode …` (réécrit les `model:`), `models apply [--dry-run]` pour réappliquer |
+| Tâche inhabituelle, échecs répétés, budget | `route --task "<résumé>" --agent <nom> [--attempts N --failures N]` → passer l'alias affiché au paramètre `model` du lancement |
 | Après chaque exécution d'agent | `usage record --agent … --model … --tokens-in … --tokens-out … --seconds … --route R-…` (chiffres du résultat du sous-agent) |
 | Budget ou plafond | `models set --daily-tokens … --monthly-cost … --on-limit suspend` ; `route` sort en code 3 si la tâche doit être suspendue |
 | Erreur d'un agent constatée | `correction propose …` → montrer le diff → `correction apply … [--approve] --test-cmd "<tests du projet>"` |

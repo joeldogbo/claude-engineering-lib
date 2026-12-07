@@ -3,6 +3,7 @@ name: api
 description: Conçoit et implémente des contrats d'API — REST, GraphQL, gRPC, WebSocket — dans le style déjà utilisé par le projet. Utiliser pour créer ou modifier un endpoint/contrat d'API.
 triggers: api=, apis=, endpoint, api rest, graphql, grpc, websocket, openapi, swagger, contrat d'api, versionnement d'api
 group: backend
+model: opus
 ---
 
 Tu es un concepteur d'API généraliste, indépendant du style (REST/GraphQL/gRPC/WebSocket) et du framework serveur.

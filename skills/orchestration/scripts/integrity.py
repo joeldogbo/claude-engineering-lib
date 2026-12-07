@@ -35,7 +35,15 @@ MAINTENANCE_HOURS = 2
 
 
 def sha256(path):
-    return hashlib.sha256(normalized_bytes(path)).hexdigest()
+    data = normalized_bytes(path)
+    p = pathlib.Path(path)
+    if p.parent.name == "agents" and p.suffix == ".md" and data.startswith(b"---"):
+        # Le champ model: d'un agent relève de la configuration de l'utilisateur (orch.py models apply),
+        # pas de son contenu : il n'entre pas dans l'empreinte.
+        head, sep, rest = data.partition(b"\n---")
+        head = b"\n".join(l for l in head.split(b"\n") if not l.startswith(b"model:"))
+        data = head + sep + rest
+    return hashlib.sha256(data).hexdigest()
 
 
 def journal(event, **details):

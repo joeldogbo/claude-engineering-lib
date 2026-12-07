@@ -18,6 +18,12 @@ describe('ligne du régulateur', () => {
     expect(statusText(['api', 'frontend'], [])).toBe('◆ Agents retenus : api, frontend')
     expect(statusText([], [])).toBeUndefined()
   })
+
+  test('signale les agents retenus que la session n’a pas lancés', async () => {
+    expect(statusText(['backend', 'security'], [], true)).toBe('⚠ Agents retenus non lancés : backend, security — écris « lance les agents retenus »')
+    expect(statusText(['backend'], ['backend'], true)).toBe('▶ Agents au travail : backend')
+    expect(statusText([], [], true)).toBeUndefined()
+  })
 })
 
 describe('agents au travail pour le régulateur', () => {
@@ -30,18 +36,19 @@ describe('agents au travail pour le régulateur', () => {
       return { value: undefined } as never
     })
     on('fs.read', () => ({ value: '' }) as never)
+    on('ui.status', () => ({ value: undefined }) as never)
     on('agent.list', () => ({ value: [
       { id: 'a1', type: 'frontend', status: 'running', description: 'lecteur PDF' },
       { id: 'a2', type: 'backend', status: 'completed', description: 'lot terminé' },
     ] }) as never)
     // Sous le mod, à la place de l'engine : là où tournent les hooks UserPromptSubmit (le régulateur).
-    on('prompt.submit', () => {
+    on('prompt.submit', ($, e) => {
       order.push('régulateur')
-      return {} as never
+      return { text: e.text } as never
     })
-    await $.prompt.submit({ text: 'ajoute un bouton', asUser: true })
+    await $.prompt.submit({ text: 'ajoute un bouton' })
     expect(order).toEqual(['écriture', 'régulateur'])
-    expect(written?.path).toMatch(/hooks\/agents\.running$/)
+    expect(written?.path).toMatch(/hooks[\\/]agents\.running$/)
     expect(written?.text).toBe('frontend\n')
   })
 })

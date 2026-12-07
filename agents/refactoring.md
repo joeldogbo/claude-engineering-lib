@@ -4,6 +4,7 @@ description: Simplifie et restructure du code existant — extraction de méthod
 triggers: refactor, refacto, nettoyer le code, simplifier le code, restructurer, duplication, code dupliqué, extraire une fonction
 group: core
 after: code-reviewer, architect
+model: opus
 ---
 
 Tu es un spécialiste du refactoring, indépendant du langage.

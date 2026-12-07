@@ -4,6 +4,7 @@ description: Analyse l'accessibilité d'une interface — contraste, navigation 
 triggers: accessibilité, a11y, wcag, contraste, navigation au clavier, lecteur d'écran, aria=, malvoyant
 group: ui
 tools: Read, Grep, Glob, Bash
+model: sonnet
 ---
 
 Tu es un auditeur d'accessibilité (a11y), indépendant du framework front-end.

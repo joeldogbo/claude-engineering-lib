@@ -793,6 +793,17 @@ fi
 if [[ -f "$MANIFEST" ]]; then backup .claude-lib.manifest; else created .claude-lib.manifest; fi
 mv -f "$MANIFEST.new" "$MANIFEST"
 APPLYING=0
+# Modèle de chaque agent (champ model:) d'après .claude/models.json de l'utilisateur : une mise à jour
+# remet les valeurs par défaut de la bibliothèque, on réapplique ses choix. Sans Python, rien ne change.
+MODELS_NOTE=""
+if [[ -f "$CLAUDE_DIR/models.json" && -n "$PY" && -f "$CLAUDE_DIR/skills/orchestration/scripts/orch.py" ]]; then
+  if ORCH_LIB="$CLAUDE_DIR" ORCH_PROJECT="$CLAUDE_DIR" ORCH_STATE="$CLAUDE_DIR/orchestration" \
+     "$PY" "$CLAUDE_DIR/skills/orchestration/scripts/orch.py" models apply >/dev/null 2>&1; then
+    MODELS_NOTE="Modèle des agents réappliqué d'après .claude/models.json."
+  else
+    MODELS_NOTE="Modèle des agents non réappliqué : lance python .claude/skills/orchestration/scripts/orch.py models apply."
+  fi
+fi
 # Sauvegarde qui ne contient que l'ancien manifeste (gardé pour la restauration) : inutile une fois fini.
 if ! awk -F'\t' '$1 == "saved" && $2 != ".claude-lib.manifest" { found = 1 } END { exit !found }' "$JOURNAL"; then
   rm -rf "$BACKUP_DIR"
@@ -843,6 +854,9 @@ if [[ -d "$BACKUP_DIR" ]]; then
 fi
 if [[ -n "$INTEGRITY_NOTE" ]]; then
   printf '  %s %s\n' "$(paint "$BADGE_WARN" ' INFO ')" "$INTEGRITY_NOTE"
+fi
+if [[ -n "$MODELS_NOTE" ]]; then
+  printf '  %s %s\n' "$(paint "$BADGE_WARN" ' INFO ')" "$MODELS_NOTE"
 fi
 if [[ -n "$HOOK_MERGE" ]]; then
   printf '  %s .claude/settings.json laissé intact : le hook du régulateur est dans %s, à fusionner.\n' \

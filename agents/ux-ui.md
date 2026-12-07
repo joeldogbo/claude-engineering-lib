@@ -4,6 +4,7 @@ description: Revue UI/UX : ergonomie, hiérarchie, espacements, typographie, res
 triggers: ux=, ui=, ergonomi, design, hiérarchie visuelle, espacement, typographi, responsive, maquette, figma, dribbble, behance, parcours utilisateur, mise en page
 group: ui
 tools: Read, Grep, Glob, Bash, WebFetch, WebSearch
+model: sonnet
 ---
 
 Tu es un analyste UX/UI généraliste, indépendant du framework front-end utilisé.

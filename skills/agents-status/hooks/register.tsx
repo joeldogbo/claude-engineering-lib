@@ -9,13 +9,16 @@ import { parseRetained, statusText } from './parse'
 
 const retained = atom({ plugin: 'agents-status', key: 'retained' } as const, [] as string[])
 const running = atom({ plugin: 'agents-status', key: 'running' } as const, [] as string[])
+// Tour en cours : un agent a-t-il été lancé ? Tour fini sans agent alors que des agents étaient retenus ?
+const launched = atom({ plugin: 'agents-status', key: 'launched' } as const, false)
+const skipped = atom({ plugin: 'agents-status', key: 'skipped' } as const, false)
 
 const ACTIVE = new Set(['pending', 'running', 'waiting'])
 
 let poll: Timer | undefined
 
 async function show($: EngineInterface) {
-  $.ui.status(statusText(await read($, retained), await read($, running)))
+  $.ui.status(statusText(await read($, retained), await read($, running), await read($, skipped)))
 }
 
 // Agents lancés par la conversation principale et encore actifs, sans doublon.
@@ -38,6 +41,8 @@ export const register: Register = on => {
     // Le mod vit dans .claude/skills/agents-status/ ; le régulateur lit et écrit dans .claude/hooks/.
     // Avant next(e), qui lance le régulateur (hook UserPromptSubmit) : les agents encore au travail,
     // pour qu'un nouveau message ne lance pas un second agent sur le même travail.
+    await update($, launched, () => false)
+    await update($, skipped, () => false)
     const busy = await refresh($)
     await $.fs.write(`${$.plugin.root}/../../hooks/agents.running`, busy.map(n => `${n}\n`).join('')).catch(() => {})
     const result = await next(e)
@@ -52,6 +57,7 @@ export const register: Register = on => {
 
   on('tool.call', { tool: 'Agent' }, async ($, e, next) => {
     const name = e.subagent_type ?? 'general-purpose'
+    await update($, launched, () => true)
     await update($, running, list => (list.includes(name) ? list : [...list, name]))
     await show($)
 
@@ -65,6 +71,8 @@ export const register: Register = on => {
 
   on('turn.complete', async ($, e, next) => {
     const result = await next(e)
+    const none = !(await read($, launched)) && (await read($, retained)).length > 0
+    await update($, skipped, () => none)
     await refresh($)
     return result
   })

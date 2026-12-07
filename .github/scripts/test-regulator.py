@@ -34,7 +34,8 @@ CASES = {
 LEVELS = {
     "audite la sécurité et corrige les failles XSS":
         ["security (", "[N1 → security-fixer]", "security-fixer (", "[N2 de security]"],
-    "Ajoute un écran de profil avec un formulaire": ["[N2 de ux-ui, accessibility]"],
+    "Ajoute un écran de profil avec un formulaire": ["[N2 de ux-ui, accessibility]",
+        "[Régulateur] Demande de l'utilisateur : lance ces agents avec l'outil Agent", "« Aucun agent lancé : <raison> »"],
 }
 
 

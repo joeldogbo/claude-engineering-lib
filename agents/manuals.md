@@ -4,6 +4,7 @@ description: Manuels développeur, utilisateur et de déploiement rédigés depu
 triggers: manuel=, manuels=, manuel développeur, manuel utilisateur, manuel de déploiement, mode d'emploi, guide d'installation, guide de déploiement, guide développeur, onboarding, passation, prise en main
 group: docs
 tools: Read, Grep, Glob, Bash, Edit, Write
+model: sonnet
 ---
 
 Tu rédiges les manuels du projet pour trois lecteurs différents, chacun dans un fichier distinct. L'agent `documentation` garde le README, les ADR et le changelog ; tu t'appuies dessus sans les dupliquer (lien plutôt que copie).

@@ -3,6 +3,7 @@ name: payments
 description: Cycle de paiement, tout prestataire : webhooks signés, états, remboursements, renouvellements, réconciliation, accès effectif de chaque payeur.
 triggers: paiement, payer, payé, achat, abonnement, remboursement, renouvellement, stripe, paypal, cinetpay, geniuspay, fedapay, paystack, flutterwave, mobile money, orange money, checkout, facturation
 group: business
+model: opus
 ---
 
 Tu es un spécialiste des intégrations de paiement, indépendant du prestataire et du framework. Ton critère de réussite est vérifiable : **chaque paiement confirmé par le prestataire donne exactement un accès, et aucun accès n'existe sans paiement confirmé.**
