@@ -18,3 +18,8 @@ desktop.ini
 
 # Copie locale d'une installation, pour inspection : jamais publiée
 donnes/
+
+# État local de l'orchestration (missions, consommation, sauvegardes) : propre à chaque poste
+.claude/orchestration/
+__pycache__/
+*.pyc

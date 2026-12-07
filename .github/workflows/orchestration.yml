@@ -1,0 +1,48 @@
+name: Orchestration
+
+# Agent Modèle IA, budgets, missions, protection des agents propriétaires, corrections, organigramme
+# et tableau de bord : tests automatisés sur les trois systèmes, et manifeste des agents à jour.
+on:
+  push:
+    branches: [main]
+    paths:
+      - agents/**
+      - skills/**
+      - standards/**
+      - hooks/**
+      - workflows/**
+      - templates/**
+      - .github/scripts/test_orchestration.py
+      - .github/workflows/orchestration.yml
+  pull_request:
+    paths:
+      - agents/**
+      - skills/**
+      - standards/**
+      - hooks/**
+      - workflows/**
+      - templates/**
+      - .github/scripts/test_orchestration.py
+      - .github/workflows/orchestration.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Tests de l'orchestration
+        run: python .github/scripts/test_orchestration.py -v
+      - name: Manifeste des agents propriétaires à jour
+        run: python skills/orchestration/scripts/orch.py integrity verify-manifest

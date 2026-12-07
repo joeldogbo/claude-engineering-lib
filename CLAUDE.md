@@ -27,13 +27,15 @@ Toi et chaque agent appliquez la section 0 du [protocole commun](standards/agent
 13. **Sobriété en jetons.** Lis seulement les parties utiles d'un fichier (recherche, plages de lignes) et ne relis pas ce qui est déjà dans la conversation. Réponses courtes : le résultat, les fichiers touchés, ce qui reste à décider, sans récapituler ce que l'utilisateur vient de lire. Demande aux agents un relais bref. N'écris que le code nécessaire et ne réécris pas ce qui fonctionne.
 14. **Agents encore au travail** (signalés par le régulateur). Si le nouveau message concerne leur travail, transmets-le à l'agent concerné (`SendMessage`) au lieu de lancer un second agent ou de modifier toi-même ses fichiers ; sinon, traite-le normalement, sur d'autres fichiers.
 
+15. **Organisation et modèles.** Objectif global ou 3 agents ou plus : `ceo` planifie, chaque mission passe par `orch.py mission` (preuve exigée pour la clore). Avant un lancement non trivial, `orch.py route` donne le modèle (`model` du lancement) et suspend la tâche si un plafond serait dépassé ; après, `orch.py usage record`. Skill et standard `orchestration` / `organisation`.
+
 Toutes ces règles, et celles que chaque agent applique de son côté, sont détaillées dans le [protocole commun des agents](standards/agent-protocol.md).
 
 ## Ressources
 
 - **Agents** : `.claude/agents/` — leurs descriptions te sont déjà fournies ; l'index complet est dans le README de la bibliothèque.
-- **Skills** : `.claude/skills/`, dont `stack-detection` (en début de tâche), `workflow` (`/workflow <nom>`), `prompt-writer`, `token-usage`, `library-update` et le mod `agents-status`.
-- **Standards** (`standards/`, lus à la demande) : `agent-protocol`, `solid`, `dry-kiss-yagni`, `clean-code`, `clean-architecture-hexagonale`, `ddd-cqrs`, `owasp-top10`, `owasp-api-top10`, `rest-api-design`, `semver-conventional-commits`, `ui-design`, `art-direction`, `psr-php` (seulement si PHP est détecté).
+- **Skills** : `.claude/skills/`, dont `stack-detection` (en début de tâche), `workflow` (`/workflow <nom>`), `prompt-writer`, `token-usage`, `library-update`, `orchestration` et le mod `agents-status`.
+- **Standards** (`standards/`, lus à la demande) : `agent-protocol`, `solid`, `dry-kiss-yagni`, `clean-code`, `clean-architecture-hexagonale`, `ddd-cqrs`, `owasp-top10`, `owasp-api-top10`, `organisation`, `rest-api-design`, `semver-conventional-commits`, `ui-design`, `art-direction`, `psr-php` (seulement si PHP est détecté).
 - **Templates** (`templates/`) : `pr-description`, `message-commit`, `adr`, `rapport-bug`, `rapport-securite`, `entree-changelog`, `fiche-fonctionnalite`.
 - **Workflows** (`/workflow <nom>`) : `feature-development`, `new-module`, `bug-fix`, `refactoring`, `security-audit`, `compliance-audit`, `performance-optimization`, `code-review`, `pr-preparation`, `architecture-analysis`, `api-design`, `db-migration`, `pre-production-review`, `release`, `feature-from-reference`, `new-interface`.
 

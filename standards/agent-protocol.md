@@ -122,3 +122,7 @@ Un agent qui échoue le dit, laisse le projet dans un état cohérent et donne a
 ## 6. Relais au contrôleur
 
 Termine toujours par un relais court — 15 lignes au plus, sans recopier le code ni la sortie brute des outils —, au format de l'agent `project-context` : fait, fichiers touchés, décisions, contrat produit, hypothèses non vérifiées, **erreurs** (erreur, cause probable, tentatives, état laissé, action attendue — « aucune » si tout a réussi), pour l'agent suivant (dont le N2 éventuel), bloquants. Un travail partiel est annoncé comme tel, jamais comme terminé.
+
+## 7. Organisation, missions et gouvernance
+
+Le [standard organisation](organisation.md) précise l'organigramme (CEO, opérations, directions, chefs de service, exécutants), le cycle des missions, le choix du modèle IA, les niveaux de risque, la protection des agents propriétaires et le cycle de correction. En bref : aucune mission déclarée terminée sans preuve vérifiable ; action sensible = validation humaine, action critique = confirmation, sauvegarde et journal ; un fichier propriétaire ne se modifie qu'en maintenance autorisée ; aucune réaction destructive, jamais.

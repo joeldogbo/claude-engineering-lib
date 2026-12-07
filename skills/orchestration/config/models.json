@@ -1,0 +1,101 @@
+{
+  "_lisez_moi": "Configuration par défaut de l'Agent Modèle IA. Ne la modifiez pas ici : surchargez-la dans .claude/models.json du projet (même structure, seules les clés à changer). Identifiants à vérifier avec `orch.py models sync` (API des fournisseurs) ; tarifs en dollars par million de jetons, à mettre à jour depuis la grille officielle.",
+  "version": 1,
+  "mode": "auto",
+  "preferences": {
+    "provider": "anthropic",
+    "min_tier": null,
+    "max_tier": null,
+    "prefer": "cost"
+  },
+  "manual": {
+    "provider": null,
+    "model": null
+  },
+  "tiers": ["economique", "polyvalent", "programmation", "haut_de_gamme", "dernier_recours"],
+  "policy": {
+    "last_resort_after_attempts": 3,
+    "allow_last_resort": true,
+    "escalate_after_failures": 1,
+    "context_safety_ratio": 0.8,
+    "chars_per_token": 4,
+    "output_ratio": {
+      "economique": 0.3,
+      "polyvalent": 0.6,
+      "programmation": 1.0,
+      "haut_de_gamme": 1.2,
+      "dernier_recours": 1.5
+    }
+  },
+  "budgets": {
+    "daily_tokens": null,
+    "monthly_tokens": null,
+    "monthly_cost": null,
+    "per_task_tokens": null,
+    "on_limit": "suspend",
+    "warn_ratio": 0.8
+  },
+  "providers": {
+    "anthropic": {
+      "label": "Anthropic Claude",
+      "enabled": true,
+      "available": true,
+      "api_key_env": "ANTHROPIC_API_KEY",
+      "models_endpoint": "https://api.anthropic.com/v1/models",
+      "prices_source": "Grille Anthropic, relevé du 2026-11-03 (claude.com/pricing)",
+      "models": [
+        {"id": "claude-haiku-5-5", "label": "Claude Haiku 5.5", "tier": "economique", "claude_code_alias": "haiku",
+         "context_tokens": 1000000, "max_output_tokens": 128000, "price_in": 0.10, "price_out": 0.50},
+        {"id": "claude-sonnet-5-5", "label": "Claude Sonnet 5.5", "tier": "polyvalent", "claude_code_alias": "sonnet",
+         "context_tokens": 1000000, "max_output_tokens": 128000, "price_in": 2.00, "price_out": 10.00},
+        {"id": "claude-opus-5-5", "label": "Claude Opus 5.5", "tier": "programmation", "claude_code_alias": "opus",
+         "context_tokens": 1000000, "max_output_tokens": 128000, "price_in": 4.00, "price_out": 20.00},
+        {"id": "claude-opus-5-5", "label": "Claude Opus 5.5 (effort élevé)", "tier": "haut_de_gamme", "claude_code_alias": "opus",
+         "context_tokens": 1000000, "max_output_tokens": 128000, "price_in": 4.00, "price_out": 20.00},
+        {"id": "claude-fable-5-2", "label": "Claude Fable 5.2", "tier": "dernier_recours", "claude_code_alias": "fable",
+         "context_tokens": 1000000, "max_output_tokens": 128000, "price_in": 8.00, "price_out": 40.00}
+      ]
+    },
+    "openai": {
+      "label": "OpenAI ChatGPT",
+      "enabled": false,
+      "available": true,
+      "api_key_env": "OPENAI_API_KEY",
+      "models_endpoint": "https://api.openai.com/v1/models",
+      "prices_source": null,
+      "note": "Désactivé par défaut : Claude Code ne lance pas d'agent sur un modèle OpenAI. À activer pour router des appels d'API de votre propre application. Ajoutez les modèles avec les identifiants renvoyés par `orch.py models sync --provider openai` (aucun identifiant n'est supposé ici).",
+      "models": []
+    }
+  },
+  "agent_tiers": {
+    "_defaut": "polyvalent",
+    "ceo": "haut_de_gamme",
+    "architect": "haut_de_gamme",
+    "security": "haut_de_gamme",
+    "reverse-engineering": "haut_de_gamme",
+    "specifications": "haut_de_gamme",
+    "backend": "programmation",
+    "frontend": "programmation",
+    "api": "programmation",
+    "database": "programmation",
+    "database-builder": "programmation",
+    "debugging": "programmation",
+    "refactoring": "programmation",
+    "security-fixer": "programmation",
+    "testing": "programmation",
+    "code-reviewer": "programmation",
+    "framework-expert": "programmation",
+    "payments": "programmation",
+    "devops": "programmation",
+    "mcp-developer": "programmation",
+    "git": "economique",
+    "versioning": "economique",
+    "language": "economique",
+    "request-history": "economique",
+    "token-monitor": "economique",
+    "system-monitor": "economique",
+    "ai-model-manager": "economique",
+    "seo": "economique",
+    "documentation": "polyvalent"
+  }
+}

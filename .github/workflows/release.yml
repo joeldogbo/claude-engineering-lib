@@ -15,6 +15,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Agents propriétaires : le manifeste livré doit correspondre exactement aux fichiers du tag,
+      # sinon `orch.py integrity check` signalerait une altération chez chaque utilisateur.
+      - name: Manifeste des agents propriétaires à jour
+        run: python3 skills/orchestration/scripts/orch.py integrity verify-manifest
+
       # Empreintes calculées sur l'archive du tag, celle que téléchargent les installateurs :
       # install.sh et install.ps1 refusent tout fichier dont l'empreinte diffère.
       - name: Empreintes SHA-256 des fichiers de la bibliothèque

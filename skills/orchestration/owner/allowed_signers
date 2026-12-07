@@ -1,0 +1,6 @@
+# Clés publiques autorisées à signer le manifeste des agents propriétaires (format ssh-keygen ALLOWED SIGNERS).
+# Une ligne par clé :  <identité> namespaces="claude-engineering-lib" <type> <clé publique>
+# Le propriétaire signe à chaque release :
+#   python skills/orchestration/scripts/orch.py integrity manifest --version X.Y.Z
+#   python skills/orchestration/scripts/orch.py integrity sign --key ~/.ssh/<clé privée>
+# Sans ligne de clé ni manifest.json.sig, la vérification s'appuie sur les empreintes seules (« non signé »).

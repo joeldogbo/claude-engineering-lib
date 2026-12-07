@@ -121,7 +121,7 @@ cp -r claude-engineering-lib/{agents,skills,standards,templates,workflows,CLAUDE
 
 ## Contenu
 
-49 agents, 24 skills, 13 standards de référence (dont le [protocole commun des agents](standards/agent-protocol.md)), 7 templates et 16 workflows invocables via `/workflow <nom>`. Ces index vivent ici plutôt que dans `CLAUDE.md`, relu à chaque session : Claude Code charge déjà la description de chaque agent et de chaque skill.
+51 agents, 25 skills, 14 standards de référence (dont le [protocole commun des agents](standards/agent-protocol.md)), 7 templates et 16 workflows invocables via `/workflow <nom>`. Ces index vivent ici plutôt que dans `CLAUDE.md`, relu à chaque session : Claude Code charge déjà la description de chaque agent et de chaque skill.
 
 ### Agents
 
@@ -140,6 +140,8 @@ Les agents sont rangés par **groupe d'installation** (`--groups <nom>`). Le gro
 
 | Agent | En clair | Mode | Exemple de demande |
 |---|---|---|---|
+| `ceo` | Direction générale : transforme un objectif en missions confiées aux bons agents, arbitre et fait le bilan | 🧭 | « Fais la feuille de route de la V2 et le rapport de direction » |
+| `ai-model-manager` | Agent Modèle IA : choisit Haiku, Sonnet, Opus (ou un modèle OpenAI) selon la tâche, estime jetons et coût, applique tes plafonds | 🧭 | « Quel modèle pour cette tâche ? Fixe un plafond de 2 M de jetons par jour » |
 | `project-context` | Tient la mémoire commune du projet pour que les agents partagent les mêmes infos | 🧭 | *(automatique)* |
 | `request-history` | Vérifie si une demande a déjà été traitée, pour ne refaire que ce qui manque | 🔍 | *(automatique)* |
 | `language` | Fixe la langue du projet (docs, interface, commits) et gère les traductions | 🛠️ | « Traduis l'interface en anglais » |
@@ -266,6 +268,7 @@ Les agents sont rangés par **groupe d'installation** (`--groups <nom>`). Le gro
 | `token-usage` | `/token-usage [jours]` : script qui résume la consommation de jetons de Claude Code sans lire le contenu des conversations |
 | `system-health` | `/system-health` : script de diagnostic du poste en lecture seule (Windows, macOS, Linux) |
 | `reverse-engineering` | Méthode de rétro-ingénierie fonctionnelle (inspirée de REA) : questions, sources de preuve par type de cible, registre des preuves, amélioration, vérification de la reconstruction |
+| `orchestration` | `orch.py` : choix du modèle par tâche, jetons et budgets, missions suivies avec preuves, messages entre agents, protection des agents propriétaires, agents personnalisés et tiers, corrections validées, organigramme, tableau de bord — voir [Organisation des agents](#organisation-des-agents) |
 | `library-update` | `/library-update [version]` : met à jour la bibliothèque installée (simulation, application après accord, fusion des fichiers modifiés localement) |
 | `agents-status` | Mod (pas un skill) chargé automatiquement : affiche sous la zone de saisie les agents retenus par le régulateur et ceux au travail, et renomme la ligne d'activité (« Agent backend au travail… ») |
 
@@ -285,6 +288,28 @@ Avec des dizaines d'agents, les laisser chacun décider de se lancer mènerait a
 - **Il reprend le travail interrompu** : pour une tâche de plusieurs étapes, l'agent tient un point de reprise dans `.claude/progress/<sujet>.md` et coche chaque étape terminée. Après une coupure de connexion ou une session fermée, le régulateur le signale au message suivant et Claude reprend à la première étape non cochée, sans refaire le reste. Ces fichiers sont locaux : ajoute `.claude/progress/` au `.gitignore` du projet si tu ne veux pas les versionner.
 - **Il repère les demandes répétées** : chaque message est comparé aux 200 précédents du projet. S'il reprend au moins 75 % des mots d'un message déjà envoyé, le régulateur le signale avec sa date, et l'agent `request-history` vérifie ce qui est déjà fait (git, points de reprise, fichiers) avant de ne faire que ce qui manque. Le journal `.claude/hooks/prompts.log` reste local, est ignoré par git et ne garde que des mots normalisés, pas le texte des messages.
 - **Il impose la langue du projet** : l'agent `language` inscrit dans `.claude/project-context.md` la langue de la documentation, de l'interface et des commits ; tous les agents l'appliquent.
+
+### Organisation des agents
+
+Les agents travaillent comme une entreprise, sans hiérarchie artificielle (détails : [standard organisation](standards/organisation.md)) :
+
+| Niveau | Rôle | Qui |
+|---|---|---|
+| 1 | Direction générale : objectifs, priorités, arbitrages, rapport | agent `ceo` |
+| 2 | Direction des opérations : découpe, lance, suit, débloque | le régulateur et la session principale, inchangés |
+| 3 | 13 directions (technique, architecture, développement, cybersécurité, bases de données, API, qualité, documentation, produit/UX, DevOps, recherche, conformité, modèles IA) | [`config/org.json`](skills/orchestration/config/org.json), surchargeable dans `.claude/org.json` |
+| 4 | Chefs de service : reçoivent, découpent, vérifient | un agent existant de chaque direction |
+| 5 | Agents exécutants | tous les agents |
+
+Tout passe par un seul outil sans dépendance : `python .claude/skills/orchestration/scripts/orch.py` (`py` ou `python` sous Windows).
+
+- **Agent Modèle IA** — `orch.py route --task "…" --agent backend` choisit le niveau (économique, polyvalent, programmation, haut de gamme, dernier recours), le modèle et l'alias à passer à Claude Code, avec justification, jetons et coût estimés, contrôle du contexte. Trois modes : `orch.py models set --mode auto|manuel|hybride`. Plafonds par tâche, jour ou mois : la tâche est **suspendue** (code 3) plutôt que de dépasser en silence. Fournisseur en panne : remplacement au même niveau. Le modèle de dernier recours n'est jamais choisi par défaut. Aucun identifiant de modèle dans le code : [`config/models.json`](skills/orchestration/config/models.json) (tarifs avec leur source), surchargé par `.claude/models.json`, vérifiable avec `orch.py models sync`. OpenAI est déclaré mais désactivé : Claude Code ne lance pas d'agent sur un modèle OpenAI, la configuration sert aux appels d'API de ton application.
+- **Consommation** — `orch.py usage record …` après chaque exécution, `orch.py usage report` : jetons estimés et réels, coût, durée, tentatives, changements de modèle.
+- **Missions** — `orch.py mission create --title … --expected … --agent … --route` : identifiant, direction, priorité, modèle, estimation, statut (En attente → Affectée → En cours → En vérification → Validée → Terminée, ou Bloquée, À corriger, Échouée). **Aucune mission terminée sans résultat et preuve** (`fichier:`, `test:`, `commit:`, `url:`, `rapport:`), et l'exécutant ne valide pas son propre travail. Messages structurés entre agents (aide, erreur, relais avec contexte, blocage…).
+- **Agents propriétaires protégés** — empreintes SHA-256 de chaque fichier livré dans [`owner/manifest.json`](skills/orchestration/owner/manifest.json), signature facultative par clé SSH. `orch.py integrity check` détecte une modification, `integrity install-guard` ajoute un hook qui **bloque** la modification d'un fichier propriétaire dans Claude Code, `integrity restore` remet la version officielle après avoir **sauvegardé** la version modifiée. Maintenance officielle : `integrity maintenance on --reason … --by …` (limitée dans le temps, journalisée). Jamais de réaction destructive. Limite : hors de Claude Code, un fichier reste modifiable ; la protection détecte et restaure, elle n'empêche pas physiquement.
+- **Tes propres agents** — `orch.py agent new mon-agent --description … --group core` (agent personnalisé, librement modifiable). Un agent trouvé ailleurs : `agent import fichier.md` le met en **quarantaine** et cherche injection de consignes, exfiltration, accès aux secrets, commandes destructives, caractères invisibles ; `agent approve nom --reviewer toi` l'installe ensuite, marqué comme tiers.
+- **Corrections** — `orch.py correction propose` (agent, problème, cause, avant/après, portée projet ou agent), `show` (diff), `apply` (sauvegarde, application, tests ; tests en échec = correction retirée), `refuse`, `modify`, `undo`, `versions` / `restore`. Correction sensible : `--approve` obligatoire. Historique complet.
+- **Supervision** — `orch.py org` (organigramme) et `orch.py dashboard` : page HTML locale avec organigramme, missions, agents bloqués, modèles et décisions de routage, consommation et coûts, corrections en attente avec leur diff, agents propriétaires/personnalisés/tiers, journal de protection et historique.
 
 ### Voir les agents travailler
 
@@ -314,7 +339,8 @@ Les [releases](https://github.com/joeldogbo/claude-engineering-lib/releases) mar
 
 ## Étendre la bibliothèque
 
-- Nouvel agent : ajouter `agents/<nom>.md` (frontmatter `name`/`description`/`tools` optionnel) avec, **obligatoirement** :
+- Agent pour ton seul projet : `orch.py agent new <nom>` (voir [Organisation des agents](#organisation-des-agents)), sans toucher aux agents livrés.
+- Nouvel agent de la bibliothèque : ajouter `agents/<nom>.md` (frontmatter `name`/`description`/`tools` optionnel) avec, **obligatoirement** :
   - `triggers:` — mots ou expressions qui doivent le déclencher, séparés par des virgules, `mot=` pour un mot entier — et, si besoin, `excludes:` pour les messages qui relèvent d'un autre agent ;
   - `group:` — un groupe de `profiles.conf`, pour l'installation par type de projet ou par groupe ;
   - `after: <agent N1>` s'il corrige ce qu'un agent d'analyse a relevé (niveau N2) ;
@@ -325,6 +351,7 @@ Les [releases](https://github.com/joeldogbo/claude-engineering-lib/releases) mar
 - Nouveau skill : ajouter `skills/<nom>/SKILL.md`.
 - Nouveau standard/template : ajouter le fichier dans `standards/`/`templates/` et le référencer depuis les skills concernés.
 - Nouveau workflow : ajouter `workflows/<nom>.md` et l'ajouter à la liste ci-dessus + dans le skill `workflow`.
+- Puis rattacher le nouvel agent à une direction dans `skills/orchestration/config/org.json` (et, si besoin, un niveau de modèle dans `config/models.json` → `agent_tiers`), régénérer le manifeste des fichiers propriétaires (`python skills/orchestration/scripts/orch.py integrity manifest --version X.Y.Z`) et lancer `python .github/scripts/test_orchestration.py` : la CI et la release refusent un manifeste périmé.
 
 ## Sécurité du dépôt
 

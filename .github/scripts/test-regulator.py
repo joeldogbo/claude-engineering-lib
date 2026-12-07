@@ -26,6 +26,8 @@ CASES = {
     "Rédige le manuel utilisateur et le manuel de déploiement": ({"manuals"}, set()),
     "traduis l'interface en anglais": ({"language"}, set()),
     "crée une landing page pour mon salon de coiffure, sans AI slop": ({"art-director"}, set()),
+    "Quel modèle choisir pour cette tâche, Haiku ou Opus ? fixe un plafond de jetons": ({"ai-model-manager"}, {"token-monitor"}),
+    "Prépare la feuille de route et le rapport de direction avec les priorités du projet": ({"ceo"}, set()),
 }
 
 # prompt -> fragments attendus dans la sortie : chaîne N1 → N2 affichée au contrôleur
